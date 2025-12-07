@@ -1,0 +1,13 @@
+CompileFlags:
+  Add:
+    - -ID:/education/externaltrainer/include
+    - -ID:/education/externaltrainer/external/imgui
+    - -ID:/education/externaltrainer/external/imgui/backends
+    - -ID:/education/externaltrainer/external/Detours/src
+    - -DWIN32_LEAN_AND_MEAN
+    - -DUNICODE
+    - -D_UNICODE
+    - --target=i686-pc-windows-msvc
+  Remove:
+    - -W*
+
