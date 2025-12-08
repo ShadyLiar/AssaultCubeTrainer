@@ -9,6 +9,7 @@
 #include "../../../include/trainer/features/FeatureManager.hpp"
 #include "../../../include/trainer/features/impl/godmode/GodMode.hpp"
 #include "../../../include/trainer/features/impl/InfiniteArmor.hpp"
+#include "../../../include/trainer/features/impl/zerospawn/ZeroSpawn.hpp"
 #include "../../../include/trainer/game/GameWorld.hpp"
 #include "../../../include/trainer/utils/Logger.hpp"
 
@@ -139,6 +140,7 @@ void Application::SetupFeatures()
     
     featureManager.Register(std::make_unique<features::GodMode>());
     featureManager.Register(std::make_unique<features::InfiniteArmor>());
+    featureManager.Register(std::make_unique<features::ZeroSpawn>());
 }
 
 void Application::OnFrame()

@@ -108,6 +108,9 @@ private:
         
         VirtualProtect(reinterpret_cast<void*>(s_hookAddress), 5, oldProtect, &oldProtect);
         
+        // Flush instruction cache to ensure CPU sees the new code
+        FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(s_hookAddress), 5);
+        
         s_hookInstalled = true;
         utils::Logger::Log("[GodModeHook] Hook installed successfully");
         return true;
@@ -116,11 +119,21 @@ private:
     void UninstallDamageHook() {
         if (!s_hookInstalled) return;
         
+        // Mark as uninstalled first to prevent re-entry
+        s_hookInstalled = false;
+        
         DWORD oldProtect;
         if (VirtualProtect(reinterpret_cast<void*>(s_hookAddress), 5, PAGE_EXECUTE_READWRITE, &oldProtect)) {
             std::memcpy(reinterpret_cast<void*>(s_hookAddress), s_originalBytes, 5);
             VirtualProtect(reinterpret_cast<void*>(s_hookAddress), 5, oldProtect, &oldProtect);
+            
+            // Flush instruction cache to ensure CPU sees restored code
+            FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(s_hookAddress), 5);
         }
+
+        // Small delay to allow any in-flight execution to complete
+        // This is critical: trampoline might still be executing!
+        Sleep(10);
 
         // Free trampoline memory so no leftover shellcode remains
         if (s_trampoline) {
@@ -133,7 +146,6 @@ private:
         s_hookAddress = 0;
         s_returnAddress = 0;
 
-        s_hookInstalled = false;
         utils::Logger::Log("[GodModeHook] Hook uninstalled");
     }
     

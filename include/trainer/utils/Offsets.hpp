@@ -58,6 +58,18 @@ namespace functions {
     // Damage function: sub [ebx+04], edi at ac_client.exe+29D1F
     // ebx = PlayerInfo*, edi = damage amount
     constexpr uintptr_t DAMAGE_FUNCTION = 0x29D1F;
+    
+    // Spawn position hooks - these fstp instructions set player coordinates
+    // Original: fstp dword ptr [ebp+04] (3 bytes each)
+    // ebp points to player position struct
+    constexpr uintptr_t SPAWN_SET_X = 0x2642A;  // fstp dword ptr [ebp+04]
+    constexpr uintptr_t SPAWN_SET_Y = 0x26439;  // fstp dword ptr [ebp+08]  
+    constexpr uintptr_t SPAWN_SET_Z = 0x26448;  // fstp dword ptr [ebp+0C]
+    
+    // Bytes after each spawn fstp for return addresses
+    // +2642A has 4 more bytes of movsx before next instruction
+    constexpr size_t SPAWN_X_HOOK_SIZE = 7;  // fstp(3) + movsx(4)
+    constexpr size_t SPAWN_YZ_HOOK_SIZE = 7; // fstp(3) + movsx(4) for Y, fstp(3)+movsx(4) for Z
 } // namespace functions
 
 } // namespace offsets
